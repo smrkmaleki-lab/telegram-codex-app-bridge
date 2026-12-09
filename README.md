@@ -14,7 +14,7 @@ The runtime model is fixed:
 
 ## What works
 
-- Private chat or topic-aware group control for one allowed Telegram user
+- Private chat or topic-aware group control for allowlisted Telegram users
 - Separate Codex and Gemini instances on the same host
 - Sticky chat/topic binding, queued follow-ups, staged attachments, and restart-safe recovery
 - Guided plan flow for Codex bots with confirm-or-revise gating
@@ -44,7 +44,7 @@ The bridge does not try to fake missing Gemini features. Unsupported commands ar
 - Linux, macOS, or Windows
 - Node.js 24+
 - One Telegram bot token per instance
-- Your Telegram numeric user id
+- One or more Telegram numeric user IDs
 - For `codex` instances:
   - authenticated `codex` CLI
 - For `gemini` instances:
@@ -213,7 +213,7 @@ The Windows installer downloads `WinSW-x64.exe` from the official WinSW GitHub r
 
 1. Create one bot token per engine with `@BotFather`.
 2. Put each token into its own env file.
-3. Set the same `TG_ALLOWED_USER_ID` for both instances if one operator controls both.
+3. Set `TG_ALLOWED_USER_ID` to a numeric user ID or a comma-separated list of IDs.
 4. If you use a shared group:
    - set the same `TG_ALLOWED_CHAT_ID`
    - give each bot its own `TG_ALLOWED_TOPIC_ID`

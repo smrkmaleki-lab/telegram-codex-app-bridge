@@ -102,12 +102,13 @@ export class TelegramGateway extends EventEmitter {
   private running = false;
   private pollSessionId = 0;
   private botKey: string;
+  private readonly allowedUserIds: ReadonlySet<string>;
   private botUsername: string | null = null;
   private botUserId: number | null = null;
 
   constructor(
     private readonly botToken: string,
-    private readonly allowedUserId: string,
+    allowedUserIds: string,
     private readonly allowedChatId: string | null,
     private readonly allowedTopicId: number | null,
     private readonly pollIntervalMs: number,
@@ -117,6 +118,7 @@ export class TelegramGateway extends EventEmitter {
     private readonly supportsRestartCommand = true,
   ) {
     super();
+    this.allowedUserIds = new Set(allowedUserIds.split(',').map((id) => id.trim()));
     this.botKey = `telegram:${crypto.createHash('sha256').update(this.botToken).digest('hex').slice(0, 8)}`;
   }
 
@@ -337,7 +339,7 @@ export class TelegramGateway extends EventEmitter {
 
   private async handleUpdate(update: TelegramUpdate): Promise<void> {
     if (update.message && update.message.from && this.isAllowedChat(update.message.chat, update.message.message_thread_id ?? null)) {
-      if (String(update.message.from.id) !== this.allowedUserId) return;
+      if (!this.allowedUserIds.has(String(update.message.from.id))) return;
       const attachments = extractAttachments(update.message);
       const text = update.message.text ?? update.message.caption ?? '';
       const topicId = update.message.message_thread_id ?? null;
@@ -365,7 +367,7 @@ export class TelegramGateway extends EventEmitter {
     }
 
     if (update.callback_query?.data && update.callback_query.from && update.callback_query.message) {
-      if (String(update.callback_query.from.id) !== this.allowedUserId) return;
+      if (!this.allowedUserIds.has(String(update.callback_query.from.id))) return;
       const topicId = update.callback_query.message.message_thread_id ?? null;
       if (!this.isAllowedChat(update.callback_query.message.chat, topicId)) return;
       this.emit('callback', {

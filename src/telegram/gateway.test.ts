@@ -186,3 +186,25 @@ test('TelegramGateway invalidates the previous polling session after stop/start'
 
   assert.deepEqual(pollSessionIds, [1, 3]);
 });
+
+test('TelegramGateway allows only listed users for private messages and callbacks', async () => {
+  const gateway = new TelegramGateway('token', '42, 43', null, null, 1000, storeStub as any, loggerStub as any);
+  const messages: string[] = [];
+  const callbacks: string[] = [];
+  gateway.on('text', (event) => messages.push(event.userId));
+  gateway.on('callback', (event) => callbacks.push(event.userId));
+
+  for (const id of [42, 43, 4]) {
+    const chat = { id, type: 'private' };
+    const from = { id };
+    await (gateway as any).handleUpdate({
+      message: { message_id: 1, chat, from, text: '/status' },
+    });
+    await (gateway as any).handleUpdate({
+      callback_query: { id: 'callback', data: 'test', from, message: { message_id: 1, chat } },
+    });
+  }
+
+  assert.deepEqual(messages, ['42', '43']);
+  assert.deepEqual(callbacks, ['42', '43']);
+});
